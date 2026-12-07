@@ -80,10 +80,10 @@
             </div>
 
             <img class="detalle-imagen"
-                 th:src="@{/img/{foto}.webp(foto=${exposicion.imagen})}"
+                 th:src="${vistaEmpleado} ? @{/empleado/exposiciones/{id}/imagen(id=${exposicion.id})} : @{/exposiciones/{id}/imagen(id=${exposicion.id})}"
                  width="640"
                  height="360"
-                 th:alt="${exposicion.imagen == 'cosmos' ? 'Galaxias del espacio profundo' : (exposicion.imagen == 'luna' ? 'Superficie lunar' : 'La Tierra desde el espacio')}">
+                 th:alt="${'Imagen de ' + exposicion.nombre}">
 
         </div>
 

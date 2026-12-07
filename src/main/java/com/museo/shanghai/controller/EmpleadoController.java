@@ -3,6 +3,7 @@ package com.museo.shanghai.controller;
 import com.museo.shanghai.dto.FormExposicion;
 import com.museo.shanghai.entity.Compra;
 import com.museo.shanghai.entity.Exposicion;
+import com.museo.shanghai.exception.OperacionInvalida;
 import com.museo.shanghai.service.*;
 import jakarta.validation.Valid;
 import org.springframework.format.annotation.DateTimeFormat;
@@ -11,6 +12,7 @@ import org.springframework.ui.Model;
 import org.springframework.validation.BindingResult;
 import org.springframework.web.bind.annotation.*;
 import org.springframework.web.servlet.mvc.support.RedirectAttributes;
+import org.springframework.web.multipart.MultipartFile;
 import java.security.Principal;
 import java.time.LocalDate;
 
@@ -56,7 +58,7 @@ public class EmpleadoController {
 
     @GetMapping("/exposiciones/nueva")
     String crear(Model modelo) {
-        modelo.addAttribute("formExposicion", new FormExposicion("", "", "", null, "cosmos", null, true));
+        modelo.addAttribute("formExposicion", new FormExposicion("", "", "", null, null, true));
         modelo.addAttribute("id", null);
         return "empleado/exposicion-form";
     }
@@ -65,19 +67,25 @@ public class EmpleadoController {
     String editar(@PathVariable long id, Model modelo) {
         Exposicion e = catalogo.detalle(id, false);
         modelo.addAttribute("formExposicion", new FormExposicion(e.nombre, e.descripcion, e.categoria, e.fecha,
-                e.imagen, e.precio, e.disponible));
+                e.precio, e.disponible));
         modelo.addAttribute("id", id);
         return "empleado/exposicion-form";
     }
 
     @PostMapping({"/exposiciones/nueva", "/exposiciones/{id}/editar"})
     String guardar(@PathVariable(required = false) Long id, @Valid @ModelAttribute FormExposicion formExposicion,
-                   BindingResult errores, Principal sesion, Model modelo, RedirectAttributes aviso) {
+                   BindingResult errores, @RequestParam(required = false) MultipartFile imagenArchivo,
+                   Principal sesion, Model modelo, RedirectAttributes aviso) {
+        modelo.addAttribute("id", id);
         if (errores.hasErrors()) {
-            modelo.addAttribute("id", id);
             return "empleado/exposicion-form";
         }
-        catalogo.guardar(id, formExposicion, sesion.getName());
+        try {
+            catalogo.guardar(id, formExposicion, imagenArchivo, sesion.getName());
+        } catch (OperacionInvalida error) {
+            errores.reject("imagenArchivo", error.getMessage());
+            return "empleado/exposicion-form";
+        }
         aviso.addFlashAttribute("exito", "Exposición guardada.");
         return "redirect:/empleado/exposiciones";
     }

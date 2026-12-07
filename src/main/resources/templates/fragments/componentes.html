@@ -62,7 +62,7 @@
             <div class="card h-100">
 
                 <img class="card-img-top"
-                     th:src="@{/img/{foto}.webp(foto=${expo.imagen})}"
+                     th:src="@{/exposiciones/{id}/imagen(id=${expo.id})}"
                      alt=""
                      loading="lazy"
                      width="640"

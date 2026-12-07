@@ -1,6 +1,7 @@
 package com.museo.shanghai.config;
 
 import com.museo.shanghai.security.CuentaVigente;
+import com.museo.shanghai.security.CargaAccesoDenegado;
 import com.museo.shanghai.security.Identidad;
 import com.museo.shanghai.entity.Usuario;
 import com.museo.shanghai.repository.Usuarios;
@@ -33,7 +34,7 @@ public class Seguridad {
     SecurityFilterChain cadenaSeguridad(HttpSecurity http, Cuentas cuentas, Usuarios usuarios, Bitacora bitacora)
             throws Exception {
         return http.authorizeHttpRequests(rutas -> rutas
-                    .requestMatchers("/", "/museo", "/exposiciones", "/exposiciones/*", "/login",
+                    .requestMatchers("/", "/museo", "/exposiciones", "/exposiciones/*", "/exposiciones/*/imagen", "/login",
                             "/registro", "/css/**", "/js/**", "/img/**", "/vendor/**", "/error").permitAll()
                     .requestMatchers("/admin/**").hasRole("ADMINISTRADOR")
                     .requestMatchers("/empleado/**").hasRole("EMPLEADO")
@@ -62,6 +63,7 @@ public class Seguridad {
                     }
                     res.sendRedirect(req.getContextPath() + "/login?salida");
                 }))
+                .exceptionHandling(errores -> errores.accessDeniedHandler(new CargaAccesoDenegado()))
                 .requestCache(cache -> cache.disable())
                 .sessionManagement(sesion -> sesion.sessionFixation(fijacion -> fijacion.changeSessionId()))
                 .addFilterBefore(new CuentaVigente(usuarios, cuentas), AuthorizationFilter.class)
