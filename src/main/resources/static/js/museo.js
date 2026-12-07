@@ -60,3 +60,34 @@ if (botonMenu) {
     });
 
 }
+
+const archivoImagen = document.querySelector("#imagenArchivo");
+if (archivoImagen) {
+  const vista = document.querySelector("#vistaImagen");
+  const nombre = document.querySelector("#nombreImagen");
+  const imagenAnterior = vista.getAttribute("src");
+  let urlTemporal;
+
+  archivoImagen.addEventListener("change", () => {
+    if (urlTemporal) {
+      URL.revokeObjectURL(urlTemporal);
+      urlTemporal = undefined;
+    }
+    const archivo = archivoImagen.files[0];
+    nombre.textContent = archivo?.name ?? "";
+    archivoImagen.setCustomValidity(archivo?.size > 5 * 1024 * 1024
+      ? "La imagen debe pesar como máximo 5 MB."
+      : "");
+    if (archivo && !archivoImagen.validationMessage) {
+      urlTemporal = URL.createObjectURL(archivo);
+      vista.src = urlTemporal;
+      vista.hidden = false;
+    } else if (imagenAnterior) {
+      vista.src = imagenAnterior;
+      vista.hidden = false;
+    } else {
+      vista.removeAttribute("src");
+      vista.hidden = true;
+    }
+  });
+}

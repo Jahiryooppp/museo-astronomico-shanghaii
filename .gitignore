@@ -1,0 +1,17 @@
+target/
+.env
+.idea/
+.vscode/*
+!.vscode/extensions.json
+!.vscode/launch.json
+!.vscode/settings.json
+*.iml
+.env.*
+!.env.example
+*.log
+*.tmp
+*.pem
+*.key
+*.p12
+*.pfx
+*.jks

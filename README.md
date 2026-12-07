@@ -33,9 +33,28 @@ En la raíz del proyecto, inicializa la base de la aplicación. El comando pide 
 
 ```bash
 psql -h localhost -U museo -d museo -v ON_ERROR_STOP=1 -f database/museo_shanghai.sql
+psql -h localhost -U museo -d museo -v ON_ERROR_STOP=1 -f database/migracion_imagenes.sql
 ```
 
 El script crea tablas, claves, índices, los tres roles y tres exposiciones de demostración. Hibernate valida el esquema en cada arranque. Spring Boot deja desactivada la ejecución automática del SQL durante el arranque normal.
+
+## Actualizar una base existente y subir imágenes
+
+Si ya tienes la base `museo`, abre **pgAdmin 4 → Databases → museo → Query Tool** con la cuenta propietaria. Abre `database/migracion_imagenes.sql` con el icono de carpeta y ejecútalo con **F5**. Este paso es obligatorio antes de arrancar la versión nueva. La migración conserva las exposiciones y sus claves de imagen originales.
+
+Opcionalmente, ejecuta después `database/migracion_imagenes_anteriores.sql` para copiar a PostgreSQL las imágenes de `cosmos`, `luna` y `tierra`. El script omite las exposiciones con una imagen ya guardada. Las imágenes históricas empaquetadas siguen disponibles como respaldo. Las exposiciones que usen TON 618 siguen mostrando el recurso empaquetado. Puedes reemplazarlo por una imagen guardada en PostgreSQL desde el panel de empleado.
+
+Desde VS Code inicia **Museo Shanghái · Spring Boot local** con **F5** y abre `http://localhost:8080/`. Entra como empleado y selecciona **Exposiciones → Nueva exposición**. Completa el formulario y usa **Imagen de la exposición** para elegir un JPG, JPEG, PNG o WebP de hasta **5 MB** y **20 megapíxeles**. Guarda y comprueba la tarjeta del catálogo. Al editar puedes dejar el campo vacío para conservar la imagen.
+
+En pgAdmin puedes consultar los metadatos de las imágenes guardadas sin mostrar sus bytes:
+
+```sql
+SELECT e.id, e.nombre AS exposicion, i.imagen_nombre, i.imagen_tipo,
+       octet_length(i.imagen_datos) AS bytes
+FROM exposiciones e
+JOIN exposicion_imagenes i ON i.exposicion_id = e.id
+ORDER BY e.id;
+```
 
 ## Arrancar y probar los tres roles
 
@@ -66,7 +85,7 @@ El resultado es `target/museo-shanghai.war`. También es ejecutable con `java -j
 
 ## Tomcat institucional
 
-El destino indicado es Tomcat externo en `172.17.42.107:8085`, con la base PostgreSQL en `172.17.42.121:5432`. Tomcat debe ser 10.1.x y ejecutarse con Java 25. La aplicación usa el espacio de nombres Jakarta. Tomcat 9 emplea la API Servlet anterior.
+Solicita al administrador institucional los datos de conexión de Tomcat y PostgreSQL. Tomcat debe ser 10.1.x y ejecutarse con Java 25. La aplicación usa el espacio de nombres Jakarta. Tomcat 9 emplea la API Servlet anterior.
 
 Configura el esquema institucional y ejecuta el SQL una vez con el propietario autorizado. Configura las variables de entorno en el servicio Tomcat, activa `SPRING_PROFILES_ACTIVE=prod` y publica el WAR como `museo-shanghai.war`. Abre el contexto `/museo-shanghai/` por la URL HTTPS institucional. El puerto 8085 puede quedar detrás del proxy HTTPS. Los detalles de conexión, permisos y comprobación están en la guía de despliegue. [Despliegue](docs/despliegue.md)
 

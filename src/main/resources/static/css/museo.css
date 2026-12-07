@@ -278,3 +278,11 @@ a:hover {
     }
 
 }
+
+/* Imagen actual o vista previa de la exposición */
+.vista-imagen {
+  max-width: 100%;
+  max-height: 14rem;
+  margin-top: .5rem;
+  object-fit: contain;
+}

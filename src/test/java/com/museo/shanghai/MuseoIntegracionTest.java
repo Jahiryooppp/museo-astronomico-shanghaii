@@ -8,6 +8,10 @@ import org.springframework.boot.test.autoconfigure.web.servlet.AutoConfigureMock
 import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.mock.web.MockHttpSession;
+import org.springframework.mock.web.MockMultipartFile;
+import javax.imageio.ImageIO;
+import java.awt.image.BufferedImage;
+import java.io.ByteArrayOutputStream;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.test.context.TestPropertySource;
 import org.springframework.test.web.servlet.*;
@@ -30,7 +34,7 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
         "spring.datasource.username=${TEST_DB_USER:museo}",
         "spring.datasource.password=${TEST_DB_PASSWORD:}",
         "spring.sql.init.mode=always",
-        "spring.sql.init.schema-locations=file:database/museo_shanghai.sql",
+        "spring.sql.init.schema-locations=file:database/museo_shanghai.sql,file:database/migracion_imagenes.sql",
         "MUSEO_ADMIN_EMAIL=", "MUSEO_ADMIN_PASSWORD=", "MUSEO_EMPLEADO_EMAIL=", "MUSEO_EMPLEADO_PASSWORD="
 })
 class MuseoIntegracionTest {
@@ -54,6 +58,7 @@ class MuseoIntegracionTest {
         String base = jdbc.queryForObject("select current_database()", String.class);
         assertThat(base).as("Las pruebas requieren una base dedicada").endsWith("_pruebas");
         jdbc.execute("TRUNCATE bitacora, detalle_compra, compras, aprobaciones, usuarios RESTART IDENTITY");
+        jdbc.update("DELETE FROM exposicion_imagenes WHERE exposicion_id IN (SELECT id FROM exposiciones WHERE nombre LIKE 'Prueba %')");
         jdbc.update("DELETE FROM exposiciones WHERE nombre LIKE 'Prueba %'");
         cuenta(ADMIN, CodigoRol.ADMINISTRADOR);
         cuenta(EMPLEADO, CodigoRol.EMPLEADO);
@@ -165,19 +170,26 @@ class MuseoIntegracionTest {
     void empleadoCreaConsultaEditaYArchiva() throws Exception {
         MockHttpSession empleado = login(EMPLEADO, PASSWORD);
         mvc.perform(get("/empleado/exposiciones/nueva").session(empleado)).andExpect(status().isOk());
-        mvc.perform(exposicion(post("/empleado/exposiciones/nueva"), empleado, "Prueba Nebulosa")
+        mvc.perform(exposicion(multipart("/empleado/exposiciones/nueva").file(archivo("jpg", imagen("jpg"))), empleado, "Prueba Nebulosa")
                 .param("disponible", "true")).andExpect(redirectedUrl("/empleado/exposiciones"));
         long id = exposiciones.findAll().stream().filter(e -> e.nombre.equals("Prueba Nebulosa")).findFirst().orElseThrow().id;
         mvc.perform(get("/empleado/exposiciones?disponible=true&q=Nebulosa&categoria=Universo").session(empleado))
                 .andExpect(status().isOk()).andExpect(content().string(containsString("Prueba Nebulosa")));
         mvc.perform(get("/empleado/exposiciones/{id}", id).session(empleado)).andExpect(status().isOk());
         mvc.perform(get("/empleado/exposiciones/{id}/editar", id).session(empleado)).andExpect(status().isOk());
-        mvc.perform(exposicion(post("/empleado/exposiciones/{id}/editar", id), empleado, "Prueba Órbita")
+        mvc.perform(exposicion(multipart("/empleado/exposiciones/{id}/editar", id), empleado, "Prueba Órbita")
                 .param("_disponible", "on")).andExpect(redirectedUrl("/empleado/exposiciones"));
         assertThat(exposiciones.findById(id).orElseThrow().disponible).isFalse();
+        comprobarImagen(get("/empleado/exposiciones/{id}/imagen", id).session(empleado), "image/jpeg", imagen("jpg"));
+        mvc.perform(get("/exposiciones/{id}/imagen", id)).andExpect(status().isNotFound());
+        byte[] png = imagen("png");
+        mvc.perform(exposicion(multipart("/empleado/exposiciones/{id}/editar", id).file(archivo("png", png)),
+                empleado, "Prueba Órbita").param("disponible", "true")).andExpect(redirectedUrl("/empleado/exposiciones"));
+        comprobarImagen(get("/exposiciones/{id}/imagen", id), "image/png", png);
         mvc.perform(post("/empleado/exposiciones/{id}/eliminar", id).session(empleado).with(csrf()))
                 .andExpect(redirectedUrl("/empleado/exposiciones"));
         assertThat(exposiciones.findById(id).orElseThrow().eliminada).isTrue();
+        mvc.perform(get("/exposiciones/{id}/imagen", id)).andExpect(status().isNotFound());
         mvc.perform(get("/empleado/exposiciones/{id}", id).session(empleado)).andExpect(status().isNotFound());
         assertThat(eventos.findAll()).extracting(e -> e.accion)
                 .contains("CREAR_EXPOSICION", "EDITAR_EXPOSICION", "ELIMINAR_EXPOSICION");
@@ -194,7 +206,7 @@ class MuseoIntegracionTest {
                 .andExpect(redirectedUrl("/cliente/confirmar"));
         String html = mvc.perform(get("/cliente/confirmar").session(cliente)).andExpect(status().isOk())
                 .andReturn().getResponse().getContentAsString();
-        var referencia = Pattern.compile("name=\"referencia\" value=\"([0-9a-f-]+)\"").matcher(html);
+        var referencia = Pattern.compile("name=\"referencia\"\\s+value=\"([0-9a-f-]+)\"").matcher(html);
         assertThat(referencia.find()).isTrue();
         String token = referencia.group(1);
         String ruta = mvc.perform(post("/cliente/confirmar").session(cliente).with(csrf())
@@ -245,6 +257,60 @@ class MuseoIntegracionTest {
         assertThat(eventos.findAll()).anyMatch(e -> e.accion.equals("CAMBIO_PASSWORD"));
     }
 
+    @Test
+    void guardaYRecuperaPngYWebpDesdePostgresql() throws Exception {
+        var empleado = login(EMPLEADO, PASSWORD);
+        for (String formato : new String[]{"png", "webp"}) {
+            byte[] contenido = imagen(formato);
+            String nombre = "Prueba " + formato;
+            mvc.perform(exposicion(multipart("/empleado/exposiciones/nueva").file(archivo(formato, contenido)),
+                    empleado, nombre).param("disponible", "true")).andExpect(redirectedUrl("/empleado/exposiciones"));
+            long id = exposiciones.findAll().stream().filter(e -> e.nombre.equals(nombre)).findFirst().orElseThrow().id;
+            assertThat(jdbc.queryForObject("SELECT imagen_datos FROM exposicion_imagenes WHERE exposicion_id = ?",
+                    byte[].class, id)).isEqualTo(contenido);
+            comprobarImagen(get("/exposiciones/{id}/imagen", id), "image/" + formato, contenido);
+            mvc.perform(get("/exposiciones/{id}", id)).andExpect(status().isOk())
+                    .andExpect(content().string(containsString("/exposiciones/" + id + "/imagen")));
+        }
+        long anterior = exposicionInicial();
+        comprobarImagen(get("/exposiciones/{id}/imagen", anterior), "image/webp", imagen("webp"));
+    }
+
+    @Test
+    void rechazaArchivosInvalidosSinCrearExposicionesNiAuditoria() throws Exception {
+        var empleado = login(EMPLEADO, PASSWORD);
+        long total = exposiciones.count();
+        var sinArchivo = multipart("/empleado/exposiciones/nueva");
+        mvc.perform(exposicion(sinArchivo, empleado, "Prueba sin imagen"))
+                .andExpect(model().attributeHasErrors("formExposicion"));
+        for (byte[] invalido : new byte[][]{new byte[0], {1, 2, 3}, new byte[5 * 1024 * 1024 + 1]}) {
+            mvc.perform(exposicion(multipart("/empleado/exposiciones/nueva").file(archivo("png", invalido)),
+                    empleado, "Prueba inválida")).andExpect(model().attributeHasErrors("formExposicion"));
+        }
+        assertThat(exposiciones.count()).isEqualTo(total);
+        assertThat(eventos.findAll()).noneMatch(e -> e.accion.equals("CREAR_EXPOSICION"));
+    }
+
+    private void comprobarImagen(MockHttpServletRequestBuilder solicitud, String tipo, byte[] bytes) throws Exception {
+        mvc.perform(solicitud).andExpect(status().isOk()).andExpect(content().contentType(tipo))
+                .andExpect(content().bytes(bytes));
+    }
+
+    private MockMultipartFile archivo(String formato, byte[] bytes) {
+        return new MockMultipartFile("imagenArchivo", "foto." + formato, "application/octet-stream", bytes);
+    }
+
+    private byte[] imagen(String formato) throws Exception {
+        if ("webp".equals(formato)) {
+            try (var recurso = getClass().getResourceAsStream("/static/img/cosmos.webp")) {
+                return recurso.readAllBytes();
+            }
+        }
+        var salida = new ByteArrayOutputStream();
+        ImageIO.write(new BufferedImage(12, 8, BufferedImage.TYPE_INT_RGB), formato, salida);
+        return salida.toByteArray();
+    }
+
     private void cuenta(String correo, CodigoRol rol) {
         Usuario usuario = new Usuario();
         usuario.correo = correo;
@@ -287,6 +353,6 @@ class MuseoIntegracionTest {
     private MockHttpServletRequestBuilder exposicion(MockHttpServletRequestBuilder solicitud, MockHttpSession sesion,
                                                      String nombre) {
         return solicitud.session(sesion).with(csrf()).param("nombre", nombre).param("descripcion", "Una muestra")
-                .param("categoria", "Universo").param("fecha", "2027-02-01").param("imagen", "cosmos").param("precio", "8.50");
+                .param("categoria", "Universo").param("fecha", "2027-02-01").param("precio", "8.50");
     }
 }
