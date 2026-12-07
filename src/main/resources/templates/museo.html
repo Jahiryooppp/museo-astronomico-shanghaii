@@ -1,0 +1,98 @@
+
+<!doctype html>
+<html lang="es"
+      xmlns:th="http://www.thymeleaf.org"
+      th:replace="~{fragments/layout :: pagina('El museo', ~{::main})}">
+
+<body>
+
+    <main id="contenido"
+          class="container seccion"
+          tabindex="-1">
+
+        <p class="ceja">
+            Lingang, Shanghái
+        </p>
+
+        <h1>El museo</h1>
+
+        <p class="bajada">
+            Un edificio que invita a mirar el cielo desde una nueva perspectiva.
+        </p>
+
+        <figure class="imagen-editorial">
+
+            <img th:src="@{/img/museo.webp}"
+                 width="1672"
+                 height="941"
+                 alt="Recreación conceptual del exterior del museo al atardecer">
+
+            <figcaption>
+                Recreación conceptual de la arquitectura del museo.
+            </figcaption>
+
+        </figure>
+
+
+        <section class="museo-intro subseccion">
+
+            <h2>Historia y arquitectura</h2>
+
+            <div>
+
+                <p>
+                    El Museo Astronómico de Shanghái abrió al público el 18 de julio de 2021.
+                    Ennead Architects diseñó el conjunto en Lingang como sede del
+                    Shanghai Science &amp; Technology Museum dedicada a la astronomía.
+                </p>
+
+                <p>
+                    Las curvas evocan órbitas. El óculo marca el paso del tiempo
+                    mediante la luz solar. La esfera alberga un planetario
+                    y la cúpula invertida enmarca el cielo en la cubierta.
+                </p>
+
+                <a class="enlace"
+                   href="https://www.ennead.com/work/shanghai-astronomy-museum">
+                    Proyecto de Ennead Architects
+                </a>
+
+            </div>
+
+        </section>
+
+
+        <section id="visita"
+                 class="museo-intro subseccion">
+
+            <h2>Planifica tu visita</h2>
+
+            <div>
+
+                <h3>Ubicación</h3>
+
+                <p>
+                    380 Lingang Avenue, Nueva Área de Pudong, Shanghái, China.
+                </p>
+
+                <h3>Horarios y admisión</h3>
+
+                <p>
+                    Horario publicado por el portal turístico oficial de Shanghái:
+                    de martes a domingo, de 9:30 a 16:00, con último ingreso a las 15:00.
+                    Los festivos pueden tener horarios especiales.
+                </p>
+
+                <a class="enlace"
+                   href="https://www.meet-in-shanghai.net/en/museums/shanghai-astronomy-museum-branch-of-shanghai-science-and-technology-museum-907177/">
+                    Ver horarios y condiciones vigentes
+                </a>
+
+            </div>
+
+        </section>
+
+    </main>
+
+</body>
+</html>

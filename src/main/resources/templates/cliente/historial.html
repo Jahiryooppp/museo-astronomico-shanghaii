@@ -1,0 +1,75 @@
+
+<!doctype html>
+<html lang="es"
+      xmlns:th="http://www.thymeleaf.org"
+      th:replace="~{fragments/layout :: pagina('Historial de compras', ~{::main})}">
+
+<body>
+    <main id="contenido" class="container seccion" tabindex="-1">
+
+        <nav th:replace="~{fragments/componentes :: cliente}"></nav>
+
+        <section th:if="${compra == null}">
+
+            <h1>Mi historial</h1>
+
+            <p th:if="${resultados.empty}" class="empty">
+                Aún no tienes compras simuladas.
+                <a th:href="@{/exposiciones}">
+                    Explora el catálogo
+                </a>.
+            </p>
+
+            <div class="table-responsive"
+                 th:unless="${resultados.empty}">
+
+                <table class="table align-middle">
+
+                    <thead>
+                        <tr>
+                            <th scope="col">Compra</th>
+                            <th scope="col">Fecha (Ecuador)</th>
+                            <th scope="col">Total simulado (USD)</th>
+                        </tr>
+                    </thead>
+
+                    <tbody>
+                        <tr th:each="c : ${resultados.content}">
+
+                            <th scope="row">
+
+                                <a th:href="@{/cliente/historial/{id}(id=${c.id})}"
+                                   th:text="${'Compra #' + c.id}">
+                                </a>
+
+                            </th>
+
+                            <td th:text="${@presentacion.fecha(c.fecha)}">
+                            </td>
+
+                            <td th:text="${#numbers.formatDecimal(c.total,1,2)}">
+                            </td>
+
+                        </tr>
+                    </tbody>
+
+                </table>
+
+            </div>
+
+            <nav th:replace="~{fragments/componentes :: paginacion(${resultados}, @{/cliente/historial(pagina=${resultados.number-1})},
+                @{/cliente/historial(pagina=${resultados.number+1})})}">
+            </nav>
+
+        </section>
+
+        <th:block th:if="${compra != null}">
+
+            <section th:replace="~{fragments/componentes :: comprobante(${compra}, ${detalles}, @{/cliente/historial}, false)}">
+            </section>
+
+        </th:block>
+
+    </main>
+</body>
+</html>

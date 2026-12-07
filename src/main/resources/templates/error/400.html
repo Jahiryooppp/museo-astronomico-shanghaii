@@ -1,0 +1,23 @@
+
+<!doctype html>
+<html lang="es"
+      xmlns:th="http://www.thymeleaf.org"
+      th:replace="~{fragments/layout :: pagina('Solicitud inválida', ~{::main})}">
+
+<body>
+    <main id="contenido" class="container seccion" tabindex="-1">
+
+        <h1>Solicitud inválida</h1>
+
+        <p>
+            Revisa los datos e inténtalo de nuevo.
+        </p>
+
+        <a class="btn btn-cosmos"
+           th:href="@{/}">
+            Volver al inicio
+        </a>
+
+    </main>
+</body>
+</html>

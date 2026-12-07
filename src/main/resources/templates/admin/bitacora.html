@@ -1,0 +1,112 @@
+
+<!doctype html>
+<html lang="es"
+      xmlns:th="http://www.thymeleaf.org"
+      th:replace="~{fragments/layout :: pagina('Bitácora', ~{::main})}">
+
+<body>
+    <main id="contenido" class="container seccion" tabindex="-1">
+
+        <nav th:replace="~{fragments/componentes :: admin}"></nav>
+
+        <h1>Bitácora del sistema</h1>
+
+        <form class="filtros"
+              method="get"
+              th:action="@{/admin/bitacora}">
+
+            <div>
+                <label class="form-label" for="usuario">
+                    Usuario
+                </label>
+
+                <input class="form-control"
+                       id="usuario"
+                       name="usuario"
+                       th:value="${usuarioFiltro}">
+            </div>
+
+            <div>
+                <label class="form-label" for="accion">
+                    Acción
+                </label>
+
+                <input class="form-control"
+                       id="accion"
+                       name="accion"
+                       th:value="${accion}"
+                       placeholder="Ej. COMPRA">
+            </div>
+
+            <div th:replace="~{fragments/componentes :: fechas(${desde},${hasta})}">
+            </div>
+
+            <button class="btn btn-cosmos" type="submit">
+                Filtrar
+            </button>
+
+        </form>
+
+        <p th:if="${resultados.empty}" class="empty">
+            No hay eventos con estos filtros.
+        </p>
+
+        <div class="table-responsive"
+             th:unless="${resultados.empty}">
+
+            <table class="table align-middle">
+
+                <thead>
+                    <tr>
+                        <th scope="col">ID</th>
+                        <th scope="col">Fecha (Ecuador)</th>
+                        <th scope="col">Responsable</th>
+                        <th scope="col">Acción</th>
+                        <th scope="col">IP</th>
+                        <th scope="col">Entidad</th>
+                        <th scope="col">Registro</th>
+                        <th scope="col">Descripción</th>
+                    </tr>
+                </thead>
+
+                <tbody>
+                    <tr th:each="e : ${resultados.content}">
+
+                        <th scope="row"
+                            th:text="${e.id}">
+                        </th>
+
+                        <td th:text="${@presentacion.fecha(e.fecha)}">
+                        </td>
+
+                        <td th:text="${e.responsable}">
+                        </td>
+
+                        <td th:text="${e.accion}">
+                        </td>
+
+                        <td th:text="${e.ip}">
+                        </td>
+
+                        <td th:text="${e.entidad}">
+                        </td>
+
+                        <td th:text="${e.identificador ?: '—'}">
+                        </td>
+
+                        <td th:text="${e.descripcion}">
+                        </td>
+
+                    </tr>
+                </tbody>
+
+            </table>
+        </div>
+
+        <nav th:replace="~{fragments/componentes :: paginacion(${resultados}, @{/admin/bitacora(usuario=${usuarioFiltro},accion=${accion},desde=${desde},hasta=${hasta},pagina=${resultados.number-1})},
+            @{/admin/bitacora(usuario=${usuarioFiltro},accion=${accion},desde=${desde},hasta=${hasta},pagina=${resultados.number+1})})}">
+        </nav>
+
+    </main>
+</body>
+</html>

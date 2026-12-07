@@ -1,0 +1,247 @@
+
+<!doctype html>
+<html lang="es"
+      xmlns:th="http://www.thymeleaf.org"
+      th:replace="~{fragments/layout :: pagina('Inicio', ~{::main})}">
+
+<body>
+
+    <main id="contenido" tabindex="-1">
+
+        <section class="hero">
+
+            <div class="container seccion">
+
+                <div class="row g-4 align-items-center">
+
+                    <div class="col-md-6">
+
+                        <h1>Bienvenidos al Museo Astronómico de Shanghái</h1>
+
+                        <p>
+                            Conoce el museo, su arquitectura y las exposiciones sobre el espacio.
+                        </p>
+
+                        <div class="acciones">
+
+                            <a class="btn btn-cosmos"
+                               th:href="@{/exposiciones}">
+                                Ver exposiciones
+                            </a>
+
+                            <a class="btn btn-outline-light"
+                               th:href="@{/museo#visita}">
+                                Planificar la visita
+                            </a>
+
+                        </div>
+
+                    </div>
+
+                    <figure class="col-md-6 mb-0">
+
+                        <img class="hero-imagen"
+                             th:src="@{/img/museo.webp}"
+                             th:srcset="|@{/img/museo-movil.webp} 800w, @{/img/museo.webp} 1672w|"
+                             sizes="(min-width: 768px) 50vw, 100vw"
+                             width="1672"
+                             height="941"
+                             alt="Recreación del museo, con un anillo arquitectónico sobre la entrada al atardecer">
+
+                        <figcaption>
+                            Recreación conceptual del museo
+                        </figcaption>
+
+                    </figure>
+
+                </div>
+
+            </div>
+
+        </section>
+
+
+        <section class="container seccion">
+
+            <h2>Historia del museo</h2>
+
+            <p>
+                El Museo Astronómico de Shanghái abrió al público en 2021 en Lingang.
+                Fue diseñado por Ennead Architects como parte del Shanghai Science &amp; Technology Museum.
+            </p>
+
+            <p>
+                El óculo, la esfera y la cúpula invertida organizan el edificio
+                y conectan el recorrido con la luz del Sol y la observación del cielo.
+            </p>
+
+            <a th:href="@{/museo}">
+                Conocer la historia
+            </a>
+
+        </section>
+
+
+        <section class="seccion seccion-oscura"
+                 aria-labelledby="expos-destacadas">
+
+            <div class="container">
+
+                <div class="encabezado-seccion">
+
+                    <h2 id="expos-destacadas" class="mb-0">
+                        Exposiciones destacadas
+                    </h2>
+
+                    <a class="btn btn-outline-secondary"
+                       th:href="@{/exposiciones}">
+                        Ver catálogo
+                    </a>
+
+                </div>
+
+                <div th:replace="~{fragments/componentes :: tarjetas(${destacadas}, 3)}">
+                </div>
+
+            </div>
+
+        </section>
+
+
+        <section class="container seccion"
+                 aria-labelledby="galeria">
+
+            <h2 id="galeria">
+                Galería astronómica
+            </h2>
+
+            <div class="galeria">
+
+                <figure>
+
+                    <img th:src="@{/img/cosmos.webp}"
+                         alt="Campo profundo con miles de galaxias"
+                         loading="lazy"
+                         width="640"
+                         height="360">
+
+                    <figcaption>Galaxias</figcaption>
+
+                </figure>
+
+                <figure>
+
+                    <img th:src="@{/img/luna.webp}"
+                         alt="Superficie lunar con cráteres"
+                         loading="lazy"
+                         width="640"
+                         height="360">
+
+                    <figcaption>La Luna</figcaption>
+
+                </figure>
+
+                <figure>
+
+                    <img th:src="@{/img/tierra.webp}"
+                         alt="La Tierra vista desde el espacio por la tripulación del Apolo 17"
+                         loading="lazy"
+                         width="640"
+                         height="360">
+
+                    <figcaption>La Tierra</figcaption>
+
+                </figure>
+
+            </div>
+
+        </section>
+
+
+        <section class="seccion seccion-oscura"
+                 aria-labelledby="experiencias">
+
+            <div class="container">
+
+                <h2 id="experiencias">
+                    Experiencias astronómicas
+                </h2>
+
+                <div class="row g-4">
+
+                    <article class="col-md-4">
+
+                        <h3>Planetario</h3>
+
+                        <p>
+                            Las proyecciones permiten recorrer el cielo y reconocer sus objetos.
+                        </p>
+
+                    </article>
+
+                    <article class="col-md-4">
+
+                        <h3>Óculo solar</h3>
+
+                        <p>
+                            El óculo proyecta un círculo de luz que se desplaza a lo largo del día.
+                        </p>
+
+                    </article>
+
+                    <article class="col-md-4">
+
+                        <h3>Cúpula invertida</h3>
+
+                        <p>
+                            En lo alto del edificio, la cúpula enmarca el cielo.
+                        </p>
+
+                    </article>
+
+                </div>
+
+            </div>
+
+        </section>
+
+
+        <section class="container seccion visita-grid">
+
+            <article>
+
+                <h2>Horarios y ubicación</h2>
+
+                <p>
+                    380 Lingang Avenue, Nueva Área de Pudong, Shanghái.
+                    Horario de referencia: martes a domingo, de 9:30 a 16:00.
+                </p>
+
+                <a th:href="@{/museo#visita}">
+                    Ver información de visita
+                </a>
+
+            </article>
+
+            <article>
+
+                <h2>Entradas simuladas</h2>
+
+                <p>
+                    Elige una exposición y selecciona la cantidad de entradas
+                    para tu compra de demostración.
+                </p>
+
+                <a class="btn btn-cosmos"
+                   th:href="@{/exposiciones}">
+                    Seleccionar exposición
+                </a>
+
+            </article>
+
+        </section>
+
+    </main>
+
+</body>
+</html>

@@ -1,0 +1,104 @@
+
+<!doctype html>
+<html lang="es"
+      xmlns:th="http://www.thymeleaf.org"
+      th:replace="~{fragments/layout :: pagina('Ficha de usuario', ~{::main})}">
+
+<body>
+    <main id="contenido" class="container seccion" tabindex="-1">
+
+        <nav th:replace="~{fragments/componentes :: admin}"></nav>
+
+        <div class="formulario">
+
+            <h1 th:text="${id == null ? 'Nuevo usuario' : 'Editar usuario'}">
+            </h1>
+
+            <form class="form-grid"
+                  method="post"
+                  th:action="${id == null} ? @{/admin/usuarios/nuevo} : @{/admin/usuarios/{id}/editar(id=${id})}"
+                  th:object="${formUsuario}">
+
+                <div th:replace="~{fragments/componentes :: errores}">
+                </div>
+
+                <div>
+                    <label class="form-label" for="nombre">
+                        Nombre completo
+                    </label>
+
+                    <input class="form-control"
+                           th:field="*{nombre}"
+                           autocomplete="name"
+                           required
+                           maxlength="120"
+                           th:errorclass="is-invalid">
+                </div>
+
+                <div>
+                    <label class="form-label" for="correo">
+                        Correo electrónico
+                    </label>
+
+                    <input class="form-control"
+                           type="email"
+                           th:field="*{correo}"
+                           autocomplete="email"
+                           required
+                           maxlength="254"
+                           th:errorclass="is-invalid">
+                </div>
+
+                <div>
+                    <label class="form-label" for="rol">
+                        Rol
+                    </label>
+
+                    <select class="form-select"
+                            th:field="*{rol}"
+                            required>
+
+                        <option th:each="rolDisponible : ${roles}"
+                                th:value="${rolDisponible}"
+                                th:text="${rolDisponible}">
+                        </option>
+
+                    </select>
+                </div>
+
+                <div th:if="${id == null}">
+
+                    <label class="form-label" for="password">
+                        Contraseña inicial
+                    </label>
+
+                    <input class="form-control"
+                           id="password"
+                           name="password"
+                           type="password"
+                           autocomplete="new-password"
+                           required
+                           minlength="8"
+                           maxlength="72">
+                </div>
+
+                <div class="acciones">
+
+                    <button class="btn btn-cosmos" type="submit">
+                        Guardar
+                    </button>
+
+                    <a class="btn btn-outline-secondary"
+                       th:href="@{/admin/usuarios}">
+                        Cancelar
+                    </a>
+
+                </div>
+
+            </form>
+
+        </div>
+
+    </main>
+</body>
+</html>

@@ -1,0 +1,237 @@
+
+<!doctype html>
+<html lang="es"
+      xmlns:th="http://www.thymeleaf.org">
+
+<body>
+
+    <nav th:fragment="admin"
+         class="panel-nav"
+         aria-label="Panel de administración">
+
+        <a th:href="@{/admin}">Resumen</a>
+
+        <a th:href="@{/admin/usuarios}">Usuarios</a>
+
+        <a th:href="@{/admin/aprobaciones}">Aprobaciones</a>
+
+        <a th:href="@{/admin/bitacora}">Bitácora</a>
+
+    </nav>
+
+    <nav th:fragment="empleado"
+         class="panel-nav"
+         aria-label="Panel de empleado">
+
+        <a th:href="@{/empleado}">Resumen</a>
+
+        <a th:href="@{/empleado/exposiciones}">Exposiciones</a>
+
+        <a th:href="@{/empleado/compras}">Compras</a>
+
+    </nav>
+
+    <nav th:fragment="cliente"
+         class="panel-nav"
+         aria-label="Panel de cliente">
+
+        <a th:href="@{/cliente}">Resumen</a>
+
+        <a th:href="@{/cliente/perfil}">Perfil</a>
+
+        <a th:href="@{/exposiciones}">Entradas</a>
+
+        <a th:href="@{/cliente/historial}">Historial</a>
+
+        <a th:href="@{/cliente/cambiar-password}">
+            Cambiar contraseña
+        </a>
+
+    </nav>
+
+    <div th:fragment="tarjetas(items, nivel)"
+         class="row g-4">
+
+        <p th:if="${#lists.isEmpty(items)}" class="empty">
+            No hay exposiciones para mostrar.
+        </p>
+
+        <article class="col-md-6 col-xl-4"
+                 th:each="expo : ${items}">
+
+            <div class="card h-100">
+
+                <img class="card-img-top"
+                     th:src="@{/img/{foto}.webp(foto=${expo.imagen})}"
+                     alt=""
+                     loading="lazy"
+                     width="640"
+                     height="360">
+
+                <div class="card-body">
+
+                    <p class="ceja mb-2"
+                       th:text="${expo.categoria}">
+                    </p>
+
+                    <h2 class="h4"
+                        th:if="${nivel == 2}"
+                        th:text="${expo.nombre}">
+                    </h2>
+
+                    <h3 class="h4"
+                        th:if="${nivel == 3}"
+                        th:text="${expo.nombre}">
+                    </h3>
+
+                    <p th:text="${#strings.abbreviate(expo.descripcion, 155)}">
+                    </p>
+
+                    <p th:text="${'USD ' + #numbers.formatDecimal(expo.precio, 1, 2) + ' · Precio de demostración'}">
+                    </p>
+
+                    <a class="btn btn-cosmos"
+                       th:href="@{/exposiciones/{id}(id=${expo.id})}"
+                       th:attr="aria-label=${'Ver exposición ' + expo.nombre}">
+                        Ver exposición
+                    </a>
+
+                </div>
+
+            </div>
+
+        </article>
+
+    </div>
+
+    <nav th:fragment="paginacion(pagina, anterior, siguiente)"
+         th:if="${pagina.totalPages > 1}"
+         class="paginacion"
+         aria-label="Paginación">
+
+        <a class="btn btn-outline-secondary"
+           th:if="${pagina.hasPrevious()}"
+           th:href="${anterior}">
+            Anterior
+        </a>
+
+        <span th:text="${'Página ' + (pagina.number + 1) + ' de ' + pagina.totalPages}">
+        </span>
+
+        <a class="btn btn-outline-secondary"
+           th:if="${pagina.hasNext()}"
+           th:href="${siguiente}">
+            Siguiente
+        </a>
+
+    </nav>
+
+    <div th:fragment="errores"
+         class="alert alert-danger"
+         th:if="${#fields.hasAnyErrors()}"
+         role="alert">
+
+        <p class="mb-2 fw-semibold">
+            Revisa los datos del formulario.
+        </p>
+
+        <ul class="mb-0">
+
+            <li th:each="mensaje : ${#fields.allErrors()}"
+                th:text="${mensaje}">
+            </li>
+
+        </ul>
+
+    </div>
+
+    <div th:fragment="fechas(desde,hasta)"
+         class="filtros-fechas">
+
+        <div>
+            <label class="form-label" for="desde">
+                Desde
+            </label>
+
+            <input class="form-control"
+                   type="date"
+                   name="desde"
+                   id="desde"
+                   th:value="${desde}">
+        </div>
+
+        <div>
+            <label class="form-label" for="hasta">
+                Hasta
+            </label>
+
+            <input class="form-control"
+                   type="date"
+                   name="hasta"
+                   id="hasta"
+                   th:value="${hasta}">
+        </div>
+
+    </div>
+
+    <section th:fragment="comprobante(compra, detalles, regreso, mostrarCliente)">
+
+        <p class="ceja">
+            Compra simulada
+        </p>
+
+        <h1 th:text="${'Compra #' + compra.id}">
+        </h1>
+
+        <p th:text="${@presentacion.fecha(compra.fecha) + ' (Ecuador)'}">
+        </p>
+
+        <p th:if="${mostrarCliente}"
+           th:text="${compra.usuario.nombre + ' · ' + compra.usuario.correo}">
+        </p>
+
+        <div class="table-responsive">
+
+            <table class="table align-middle">
+
+                <thead>
+                    <tr>
+                        <th scope="col">Exposición</th>
+                        <th scope="col">Cantidad</th>
+                        <th scope="col">Precio unitario (USD)</th>
+                    </tr>
+                </thead>
+
+                <tbody>
+                    <tr th:each="d : ${detalles}">
+
+                        <th scope="row"
+                            th:text="${d.titulo}">
+                        </th>
+
+                        <td th:text="${d.cantidad}">
+                        </td>
+
+                        <td th:text="${#numbers.formatDecimal(d.precioUnitario,1,2)}">
+                        </td>
+
+                    </tr>
+                </tbody>
+
+            </table>
+
+        </div>
+
+        <p class="h4"
+           th:text="${'Total simulado: USD ' + #numbers.formatDecimal(compra.total,1,2)}">
+        </p>
+
+        <a class="btn btn-outline-secondary mt-3"
+           th:href="${regreso}">
+            Volver al historial
+        </a>
+
+    </section>
+
+</body>
+</html>

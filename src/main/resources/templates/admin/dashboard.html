@@ -1,0 +1,84 @@
+
+<!doctype html>
+<html lang="es"
+      xmlns:th="http://www.thymeleaf.org"
+      th:replace="~{fragments/layout :: pagina('Administración', ~{::main})}">
+
+<body>
+    <main id="contenido" class="container seccion" tabindex="-1">
+
+        <nav th:replace="~{fragments/componentes :: admin}"></nav>
+
+        <p class="ceja">Panel de administración</p>
+
+        <h1>Resumen</h1>
+
+        <div class="indicadores">
+
+            <div>
+                <strong th:text="${usuarios}"></strong>
+                <span>Usuarios</span>
+            </div>
+
+            <div>
+                <strong th:text="${clientes}"></strong>
+                <span>Clientes</span>
+            </div>
+
+            <div>
+                <strong th:text="${empleados}"></strong>
+                <span>Empleados</span>
+            </div>
+
+            <div>
+                <strong th:text="${compras}"></strong>
+                <span>Compras simuladas</span>
+            </div>
+
+        </div>
+
+        <section class="subseccion">
+
+            <h2>Actividad reciente</h2>
+
+            <p th:if="${eventos.empty}" class="empty">
+                Todavía no hay actividad.
+            </p>
+
+            <div class="table-responsive"
+                 th:unless="${eventos.empty}">
+
+                <table class="table align-middle">
+
+                    <thead>
+                        <tr>
+                            <th scope="col">Fecha (Ecuador)</th>
+                            <th scope="col">Usuario</th>
+                            <th scope="col">Actividad</th>
+                        </tr>
+                    </thead>
+
+                    <tbody>
+                        <tr th:each="e : ${eventos}">
+
+                            <td th:text="${@presentacion.fecha(e.fecha)}">
+                            </td>
+
+                            <td th:text="${e.responsable}">
+                            </td>
+
+                            <td th:text="${e.descripcion}">
+                            </td>
+
+                        </tr>
+                    </tbody>
+
+                </table>
+
+            </div>
+
+        </section>
+
+    </main>
+</body>
+</html>

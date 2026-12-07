@@ -1,0 +1,145 @@
+
+<!doctype html>
+<html lang="es"
+      xmlns:th="http://www.thymeleaf.org"
+      th:replace="~{fragments/layout :: pagina('Ficha de exposición', ~{::main})}">
+
+<body>
+    <main id="contenido" class="container seccion" tabindex="-1">
+
+        <nav th:replace="~{fragments/componentes :: empleado}"></nav>
+
+        <div class="formulario">
+
+            <h1 th:text="${id == null ? 'Nueva exposición' : 'Editar exposición'}">
+            </h1>
+
+            <form class="form-grid"
+                  method="post"
+                  th:action="${id == null} ? @{/empleado/exposiciones/nueva} : @{/empleado/exposiciones/{id}/editar(id=${id})}"
+                  th:object="${formExposicion}">
+
+                <div th:replace="~{fragments/componentes :: errores}">
+                </div>
+
+                <div>
+                    <label class="form-label" for="nombre">
+                        Nombre
+                    </label>
+
+                    <input class="form-control"
+                           th:field="*{nombre}"
+                           required
+                           maxlength="120"
+                           th:errorclass="is-invalid">
+                </div>
+
+                <div>
+                    <label class="form-label" for="descripcion">
+                        Descripción
+                    </label>
+
+                    <textarea class="form-control"
+                              th:field="*{descripcion}"
+                              rows="5"
+                              required
+                              maxlength="2500"
+                              th:errorclass="is-invalid">
+                    </textarea>
+                </div>
+
+                <div>
+                    <label class="form-label" for="categoria">
+                        Categoría
+                    </label>
+
+                    <input class="form-control"
+                           th:field="*{categoria}"
+                           required
+                           maxlength="60"
+                           th:errorclass="is-invalid">
+                </div>
+
+                <div class="filtros-fechas">
+
+                    <div>
+                        <label class="form-label" for="fecha">
+                            Fecha
+                        </label>
+
+                        <input class="form-control"
+                               type="date"
+                               th:field="*{fecha}"
+                               required
+                               th:errorclass="is-invalid">
+                    </div>
+
+                    <div>
+                        <label class="form-label" for="precio">
+                            Precio de demostración (USD)
+                        </label>
+
+                        <input class="form-control"
+                               type="number"
+                               min="0"
+                               max="99999999.99"
+                               step="0.01"
+                               th:field="*{precio}"
+                               required
+                               th:errorclass="is-invalid">
+                    </div>
+
+                </div>
+
+                <div>
+                    <label class="form-label" for="imagen">
+                        Imagen del catálogo
+                    </label>
+
+                    <select class="form-select"
+                            th:field="*{imagen}"
+                            required>
+
+                        <option value="cosmos">Galaxias</option>
+
+                        <option value="luna">La Luna</option>
+
+                        <option value="tierra">La Tierra</option>
+
+                        <option value="ton618">TON 618</option>
+
+                    </select>
+                </div>
+
+                <div class="form-check">
+
+                    <input class="form-check-input"
+                           type="checkbox"
+                           th:field="*{disponible}">
+
+                    <label class="form-check-label" for="disponible1">
+                        Disponible para el público
+                    </label>
+
+                </div>
+
+                <div class="acciones">
+
+                    <button class="btn btn-cosmos" type="submit">
+                        Guardar
+                    </button>
+
+                    <a class="btn btn-outline-secondary"
+                       th:href="@{/empleado/exposiciones}">
+                        Cancelar
+                    </a>
+
+                </div>
+
+            </form>
+
+        </div>
+
+    </main>
+</body>
+</html>

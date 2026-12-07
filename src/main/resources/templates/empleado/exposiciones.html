@@ -1,0 +1,158 @@
+
+<!doctype html>
+<html lang="es"
+      xmlns:th="http://www.thymeleaf.org"
+      th:replace="~{fragments/layout :: pagina('Gestión de exposiciones', ~{::main})}">
+
+<body>
+    <main id="contenido" class="container seccion" tabindex="-1">
+
+        <nav th:replace="~{fragments/componentes :: empleado}"></nav>
+
+        <div class="encabezado-seccion">
+
+            <h1>Gestionar exposiciones</h1>
+
+            <a class="btn btn-cosmos"
+               th:href="@{/empleado/exposiciones/nueva}">
+                Nueva exposición
+            </a>
+
+        </div>
+
+        <form class="filtros"
+              method="get"
+              th:action="@{/empleado/exposiciones}">
+
+            <div>
+                <label class="form-label" for="q">
+                    Nombre
+                </label>
+
+                <input class="form-control"
+                       id="q"
+                       name="q"
+                       th:value="${q}"
+                       type="search">
+            </div>
+
+            <div>
+                <label class="form-label" for="categoria">
+                    Categoría
+                </label>
+
+                <input class="form-control"
+                       id="categoria"
+                       name="categoria"
+                       th:value="${categoria}">
+            </div>
+
+            <div>
+                <label class="form-label" for="disponible">
+                    Disponibilidad
+                </label>
+
+                <select class="form-select"
+                        id="disponible"
+                        name="disponible">
+
+                    <option value="">Todas</option>
+
+                    <option value="true"
+                            th:selected="${disponible == true}">
+                        Disponible
+                    </option>
+
+                    <option value="false"
+                            th:selected="${disponible == false}">
+                        No disponible
+                    </option>
+
+                </select>
+            </div>
+
+            <button class="btn btn-cosmos" type="submit">
+                Filtrar
+            </button>
+
+        </form>
+
+        <p th:if="${resultados.empty}" class="empty">
+            No hay exposiciones con estos filtros.
+        </p>
+
+        <div class="table-responsive"
+             th:unless="${resultados.empty}">
+
+            <table class="table align-middle">
+
+                <thead>
+                    <tr>
+                        <th scope="col">Exposición</th>
+                        <th scope="col">Categoría</th>
+                        <th scope="col">Fecha</th>
+                        <th scope="col">USD</th>
+                        <th scope="col">Disponibilidad</th>
+                        <th scope="col">Acciones</th>
+                    </tr>
+                </thead>
+
+                <tbody>
+                    <tr th:each="e : ${resultados.content}">
+
+                        <th scope="row">
+
+                            <a th:href="@{/empleado/exposiciones/{id}(id=${e.id})}"
+                               th:text="${e.nombre}">
+                            </a>
+
+                        </th>
+
+                        <td th:text="${e.categoria}">
+                        </td>
+
+                        <td th:text="${e.fecha}">
+                        </td>
+
+                        <td th:text="${#numbers.formatDecimal(e.precio,1,2)}">
+                        </td>
+
+                        <td th:text="${e.disponible ? 'Disponible' : 'No disponible'}">
+                        </td>
+
+                        <td>
+                            <div class="acciones">
+
+                                <a class="btn btn-outline-secondary btn-sm"
+                                   th:href="@{/empleado/exposiciones/{id}/editar(id=${e.id})}">
+                                    Editar
+                                </a>
+
+                                <form method="post"
+                                      th:action="@{/empleado/exposiciones/{id}/eliminar(id=${e.id})}"
+                                      data-confirmar="¿Archivar esta exposición y retirarla del catálogo?">
+
+                                    <button class="btn btn-outline-danger btn-sm"
+                                            type="submit">
+                                        Archivar
+                                    </button>
+
+                                </form>
+
+                            </div>
+                        </td>
+
+                    </tr>
+                </tbody>
+
+            </table>
+
+        </div>
+
+        <nav th:replace="~{fragments/componentes :: paginacion(${resultados}, @{/empleado/exposiciones(q=${q},categoria=${categoria},disponible=${disponible},pagina=${resultados.number-1})},
+            @{/empleado/exposiciones(q=${q},categoria=${categoria},disponible=${disponible},pagina=${resultados.number+1})})}">
+        </nav>
+
+    </main>
+</body>
+</html>

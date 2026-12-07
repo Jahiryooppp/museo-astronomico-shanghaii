@@ -1,0 +1,24 @@
+/*!
+ * Bootstrap Icons v1.13.1 (https://icons.getbootstrap.com/)
+ * Copyright 2019-2024 The Bootstrap Authors
+ * Licensed under MIT (https://github.com/twbs/icons/blob/main/LICENSE)
+  * Subconjunto de iconos para el portal académico
+ */
+@font-face {
+  font-family: bootstrap-icons;
+  src: url("fonts/museo-icons.woff") format("woff");
+  font-display: swap;
+}
+.bi::before {
+  display: inline-block;
+  font-family: bootstrap-icons;
+  font-style: normal;
+  font-weight: normal;
+  vertical-align: -.125em;
+}
+.bi-globe2::before{content:"\f3ef"}
+.bi-geo-alt::before{content:"\f3e8"}
+.bi-box-arrow-up-right::before{content:"\f1c5"}
+.bi-stars::before{content:"\f589"}
+.bi-brightness-high::before{content:"\f1d2"}
+.bi-moon-stars::before{content:"\f496"}

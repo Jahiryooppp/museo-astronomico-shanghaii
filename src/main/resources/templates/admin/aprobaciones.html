@@ -1,0 +1,106 @@
+
+<!doctype html>
+<html lang="es"
+      xmlns:th="http://www.thymeleaf.org"
+      th:replace="~{fragments/layout :: pagina('Aprobaciones', ~{::main})}">
+
+<body>
+    <main id="contenido" class="container seccion" tabindex="-1">
+
+        <nav th:replace="~{fragments/componentes :: admin}"></nav>
+
+        <h1>Aprobaciones</h1>
+
+        <form class="filtros"
+              method="get"
+              th:action="@{/admin/aprobaciones}">
+
+            <div>
+                <label class="form-label" for="estado">
+                    Estado de solicitud
+                </label>
+
+                <select class="form-select" id="estado" name="estado">
+                    <option th:each="opcion : ${estados}"
+                            th:value="${opcion}"
+                            th:text="${opcion}"
+                            th:selected="${opcion == estado}">
+                    </option>
+                </select>
+            </div>
+
+            <button class="btn btn-cosmos" type="submit">
+                Filtrar
+            </button>
+
+        </form>
+
+        <p th:if="${resultados.empty}" class="empty">
+            No hay solicitudes en este estado.
+        </p>
+
+        <div class="table-responsive"
+             th:unless="${resultados.empty}">
+
+            <table class="table align-middle">
+
+                <thead>
+                    <tr>
+                        <th scope="col">Nombre</th>
+                        <th scope="col">Correo</th>
+                        <th scope="col">Solicitud (Ecuador)</th>
+                        <th scope="col">Resolución</th>
+                    </tr>
+                </thead>
+
+                <tbody>
+                    <tr th:each="a : ${resultados.content}">
+
+                        <th scope="row"
+                            th:text="${a.usuario.nombre}">
+                        </th>
+
+                        <td th:text="${a.usuario.correo}"></td>
+
+                        <td th:text="${@presentacion.fecha(a.solicitado)}"></td>
+
+                        <td>
+                            <form th:if="${a.decidido == null}"
+                                  class="acciones"
+                                  method="post"
+                                  th:action="@{/admin/aprobaciones/{id}(id=${a.usuario.id})}">
+
+                                <button class="btn btn-cosmos btn-sm"
+                                        type="submit"
+                                        name="decision"
+                                        value="APROBADO">
+                                    Aprobar
+                                </button>
+
+                                <button class="btn btn-outline-danger btn-sm"
+                                        type="submit"
+                                        name="decision"
+                                        value="RECHAZADO">
+                                    Rechazar
+                                </button>
+
+                            </form>
+
+                            <span th:if="${a.decidido != null}"
+                                  th:text="${a.estado + ' · ' + @presentacion.fecha(a.decidido)}">
+                            </span>
+                        </td>
+
+                    </tr>
+                </tbody>
+
+            </table>
+        </div>
+
+        <nav th:replace="~{fragments/componentes :: paginacion(${resultados}, @{/admin/aprobaciones(estado=${estado},pagina=${resultados.number-1})},
+            @{/admin/aprobaciones(estado=${estado},pagina=${resultados.number+1})})}">
+        </nav>
+
+    </main>
+</body>
+</html>

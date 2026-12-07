@@ -1,0 +1,108 @@
+
+<!doctype html>
+<html lang="es"
+      xmlns:th="http://www.thymeleaf.org"
+      th:replace="~{fragments/layout :: pagina('Entradas simuladas', ~{::main})}">
+
+<body>
+    <main id="contenido" class="container seccion" tabindex="-1">
+
+        <nav th:replace="~{fragments/componentes :: cliente}"></nav>
+
+        <div class="formulario">
+
+            <p class="ceja">Compra simulada</p>
+
+            <section th:if="${exposicion != null}">
+
+                <h1>Selecciona tus entradas</h1>
+
+                <h2 class="h4" th:text="${exposicion.nombre}"></h2>
+
+                <p th:text="${'Precio de demostración por entrada: USD ' + #numbers.formatDecimal(exposicion.precio,1,2)}">
+                </p>
+
+                <form class="form-grid"
+                      method="post"
+                      th:action="@{/cliente/comprar/{id}/resumen(id=${exposicion.id})}"
+                      th:object="${cantidad}">
+
+                    <div th:replace="~{fragments/componentes :: errores}">
+                    </div>
+
+                    <div>
+                        <label class="form-label" for="cantidad">
+                            Cantidad de entradas
+                        </label>
+
+                        <input class="form-control"
+                               type="number"
+                               min="1"
+                               max="20"
+                               required
+                               th:field="*{cantidad}"
+                               th:errorclass="is-invalid">
+                    </div>
+
+                    <button class="btn btn-cosmos" type="submit">
+                        Revisar compra
+                    </button>
+
+                </form>
+
+            </section>
+
+            <section th:if="${resumen != null}">
+
+                <h1>Resumen de compra</h1>
+
+                <h2 class="h4" th:text="${resumen.titulo}"></h2>
+
+                <dl class="ficha">
+
+                    <dt>Cantidad</dt>
+
+                    <dd th:text="${resumen.cantidad}"></dd>
+
+                    <dt>Precio unitario de demostración</dt>
+
+                    <dd th:text="${'USD ' + #numbers.formatDecimal(resumen.precio,1,2)}">
+                    </dd>
+
+                    <dt>Total simulado</dt>
+
+                    <dd th:text="${'USD ' + #numbers.formatDecimal(resumen.total(),1,2)}">
+                    </dd>
+
+                </dl>
+
+                <p>
+                    La confirmación registra una compra académica sin cobro.
+                </p>
+
+                <form class="acciones"
+                      method="post"
+                      th:action="@{/cliente/confirmar}">
+
+                    <input type="hidden"
+                           name="referencia"
+                           th:value="${resumen.referencia}">
+
+                    <button class="btn btn-cosmos" type="submit">
+                        Confirmar compra simulada
+                    </button>
+
+                    <a class="btn btn-outline-secondary"
+                       th:href="@{/cliente/comprar/{id}(id=${resumen.exposicionId})}">
+                        Cambiar cantidad
+                    </a>
+
+                </form>
+
+            </section>
+
+        </div>
+
+    </main>
+</body>
+</html>

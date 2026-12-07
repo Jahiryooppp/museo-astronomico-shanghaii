@@ -1,0 +1,92 @@
+
+<!doctype html>
+<html lang="es"
+      xmlns:th="http://www.thymeleaf.org"
+      xmlns:sec="http://www.thymeleaf.org/extras/spring-security"
+      th:replace="~{fragments/layout :: pagina(${exposicion.nombre}, ~{::main})}">
+
+<body>
+    <main id="contenido" class="container seccion" tabindex="-1">
+
+        <th:block th:if="${vistaEmpleado}">
+
+            <nav th:replace="~{fragments/componentes :: empleado}">
+            </nav>
+
+        </th:block>
+
+        <div class="detalle-grid">
+
+            <div>
+
+                <p class="ceja"
+                   th:text="${exposicion.categoria}">
+                </p>
+
+                <h1 th:text="${exposicion.nombre}">
+                </h1>
+
+                <p class="bajada"
+                   th:text="${exposicion.descripcion}">
+                </p>
+
+                <dl class="ficha">
+
+                    <dt>Fecha de demostración</dt>
+
+                    <dd th:text="${#temporals.format(exposicion.fecha, 'dd/MM/uuuu')}">
+                    </dd>
+
+                    <dt>Precio de demostración</dt>
+
+                    <dd th:text="${'USD ' + #numbers.formatDecimal(exposicion.precio, 1, 2)}">
+                    </dd>
+
+                    <dt>Estado</dt>
+
+                    <dd th:text="${exposicion.disponible ? 'Disponible' : 'No disponible'}">
+                    </dd>
+
+                </dl>
+
+                <div th:unless="${vistaEmpleado}"
+                     class="d-flex flex-wrap gap-3">
+
+                    <a sec:authorize="hasRole('CLIENTE')"
+                       class="btn btn-cosmos"
+                       th:href="@{/cliente/comprar/{id}(id=${exposicion.id})}">
+                        Seleccionar entradas
+                    </a>
+
+                    <a sec:authorize="isAnonymous()"
+                       class="btn btn-cosmos"
+                       th:href="@{/login}">
+                        Inicia sesión para reservar
+                    </a>
+
+                    <a class="btn btn-outline-secondary"
+                       th:href="@{/exposiciones}">
+                        Volver al catálogo
+                    </a>
+
+                </div>
+
+                <a th:if="${vistaEmpleado}"
+                   class="btn btn-cosmos"
+                   th:href="@{/empleado/exposiciones/{id}/editar(id=${exposicion.id})}">
+                    Editar exposición
+                </a>
+
+            </div>
+
+            <img class="detalle-imagen"
+                 th:src="@{/img/{foto}.webp(foto=${exposicion.imagen})}"
+                 width="640"
+                 height="360"
+                 th:alt="${exposicion.imagen == 'cosmos' ? 'Galaxias del espacio profundo' : (exposicion.imagen == 'luna' ? 'Superficie lunar' : 'La Tierra desde el espacio')}">
+
+        </div>
+
+    </main>
+</body>
+</html>

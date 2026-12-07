@@ -1,0 +1,91 @@
+
+<!doctype html>
+<html lang="es"
+      xmlns:th="http://www.thymeleaf.org"
+      th:replace="~{fragments/layout :: pagina('Compras de clientes', ~{::main})}">
+
+<body>
+    <main id="contenido" class="container seccion" tabindex="-1">
+
+        <nav th:replace="~{fragments/componentes :: empleado}"></nav>
+
+        <section th:if="${compra == null}">
+
+            <h1>Compras de clientes</h1>
+
+            <p>Historial de operaciones simuladas.</p>
+
+            <form class="filtros"
+                  method="get"
+                  th:action="@{/empleado/compras}">
+
+                <div th:replace="~{fragments/componentes :: fechas(${desde},${hasta})}">
+                </div>
+
+                <button class="btn btn-cosmos" type="submit">
+                    Filtrar
+                </button>
+
+            </form>
+
+            <p th:if="${resultados.empty}" class="empty">
+                No hay compras en este intervalo.
+            </p>
+
+            <div class="table-responsive"
+                 th:unless="${resultados.empty}">
+
+                <table class="table align-middle">
+
+                    <thead>
+                        <tr>
+                            <th scope="col">Compra</th>
+                            <th scope="col">Cliente</th>
+                            <th scope="col">Fecha (Ecuador)</th>
+                            <th scope="col">Total (USD)</th>
+                        </tr>
+                    </thead>
+
+                    <tbody>
+                        <tr th:each="c : ${resultados.content}">
+
+                            <th scope="row">
+
+                                <a th:href="@{/empleado/compras/{id}(id=${c.id})}"
+                                   th:text="${'Compra #' + c.id}">
+                                </a>
+
+                            </th>
+
+                            <td th:text="${c.usuario.correo}">
+                            </td>
+
+                            <td th:text="${@presentacion.fecha(c.fecha)}">
+                            </td>
+
+                            <td th:text="${#numbers.formatDecimal(c.total,1,2)}">
+                            </td>
+
+                        </tr>
+                    </tbody>
+
+                </table>
+
+            </div>
+
+            <nav th:replace="~{fragments/componentes :: paginacion(${resultados}, @{/empleado/compras(desde=${desde},hasta=${hasta},pagina=${resultados.number-1})},
+                @{/empleado/compras(desde=${desde},hasta=${hasta},pagina=${resultados.number+1})})}">
+            </nav>
+
+        </section>
+
+        <th:block th:if="${compra != null}">
+
+            <section th:replace="~{fragments/componentes :: comprobante(${compra}, ${detalles}, @{/empleado/compras}, true)}">
+            </section>
+
+        </th:block>
+
+    </main>
+</body>
+</html>

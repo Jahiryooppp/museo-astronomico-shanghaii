@@ -1,0 +1,67 @@
+
+<!doctype html>
+<html lang="es"
+      xmlns:th="http://www.thymeleaf.org"
+      th:replace="~{fragments/layout :: pagina('Exposiciones', ~{::main})}">
+
+<body>
+    <main id="contenido" class="container seccion" tabindex="-1">
+
+        <p class="ceja">
+            Entradas simuladas
+        </p>
+
+        <h1>Exposiciones</h1>
+
+        <p class="bajada">
+            Las fechas y los precios del catálogo pertenecen a la demostración académica.
+        </p>
+
+        <form class="filtros"
+              method="get"
+              th:action="@{/exposiciones}">
+
+            <div>
+
+                <label class="form-label" for="q">
+                    Nombre
+                </label>
+
+                <input class="form-control"
+                       id="q"
+                       name="q"
+                       type="search"
+                       th:value="${q}">
+
+            </div>
+
+            <div>
+
+                <label class="form-label" for="categoria">
+                    Categoría
+                </label>
+
+                <input class="form-control"
+                       id="categoria"
+                       name="categoria"
+                       th:value="${categoria}">
+
+            </div>
+
+            <button type="submit"
+                    class="btn btn-cosmos">
+                Buscar
+            </button>
+
+        </form>
+
+        <div th:replace="~{fragments/componentes :: tarjetas(${resultados.content}, 2)}">
+        </div>
+
+        <nav th:replace="~{fragments/componentes :: paginacion(${resultados}, @{/exposiciones(q=${q},categoria=${categoria},pagina=${resultados.number-1})},
+            @{/exposiciones(q=${q},categoria=${categoria},pagina=${resultados.number+1})})}">
+        </nav>
+
+    </main>
+</body>
+</html>

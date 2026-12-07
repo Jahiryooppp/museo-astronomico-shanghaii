@@ -1,0 +1,23 @@
+
+<!doctype html>
+<html lang="es"
+      xmlns:th="http://www.thymeleaf.org"
+      th:replace="~{fragments/layout :: pagina('Error del servidor', ~{::main})}">
+
+<body>
+    <main id="contenido" class="container seccion" tabindex="-1">
+
+        <h1>Error del servidor</h1>
+
+        <p>
+            No se pudo completar la solicitud. Vuelve a intentarlo más tarde.
+        </p>
+
+        <a class="btn btn-cosmos"
+           th:href="@{/}">
+            Volver al inicio
+        </a>
+
+    </main>
+</body>
+</html>

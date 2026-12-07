@@ -1,0 +1,164 @@
+
+<!doctype html>
+<html lang="es"
+      xmlns:th="http://www.thymeleaf.org"
+      th:replace="~{fragments/layout :: pagina('Usuarios', ~{::main})}">
+
+<body>
+    <main id="contenido" class="container seccion" tabindex="-1">
+
+        <nav th:replace="~{fragments/componentes :: admin}"></nav>
+
+        <div class="encabezado-seccion">
+
+            <h1>Usuarios</h1>
+
+            <a class="btn btn-cosmos"
+               th:href="@{/admin/usuarios/nuevo}">
+                Nuevo usuario
+            </a>
+
+        </div>
+
+        <form class="filtros"
+              method="get"
+              th:action="@{/admin/usuarios}">
+
+            <div>
+                <label class="form-label" for="q">
+                    Nombre o correo
+                </label>
+
+                <input class="form-control"
+                       id="q"
+                       name="q"
+                       th:value="${q}"
+                       type="search">
+            </div>
+
+            <div>
+                <label class="form-label" for="bloqueado">
+                    Bloqueo
+                </label>
+
+                <select class="form-select"
+                        id="bloqueado"
+                        name="bloqueado">
+
+                    <option value="">Todos</option>
+
+                    <option value="false"
+                            th:selected="${bloqueado == false}">
+                        Sin bloqueo
+                    </option>
+
+                    <option value="true"
+                            th:selected="${bloqueado == true}">
+                        Bloqueados
+                    </option>
+
+                </select>
+            </div>
+
+            <div>
+                <label class="form-label" for="estado">
+                    Estado de solicitud
+                </label>
+
+                <select class="form-select"
+                        id="estado"
+                        name="estado">
+
+                    <option value="">Todos</option>
+
+                    <option th:each="opcion : ${estados}"
+                            th:value="${opcion}"
+                            th:text="${opcion}"
+                            th:selected="${opcion == estado}">
+                    </option>
+
+                </select>
+            </div>
+
+            <button class="btn btn-cosmos" type="submit">
+                Filtrar
+            </button>
+
+        </form>
+
+        <p th:if="${resultados.empty}" class="empty">
+            No hay usuarios con estos filtros.
+        </p>
+
+        <div class="table-responsive"
+             th:unless="${resultados.empty}">
+
+            <table class="table align-middle">
+
+                <thead>
+                    <tr>
+                        <th scope="col">Nombre</th>
+                        <th scope="col">Correo</th>
+                        <th scope="col">Rol</th>
+                        <th scope="col">Bloqueo</th>
+                        <th scope="col">Solicitud</th>
+                        <th scope="col">Acciones</th>
+                    </tr>
+                </thead>
+
+                <tbody>
+                    <tr th:each="u : ${resultados.content}">
+
+                        <th scope="row"
+                            th:text="${u.nombre}">
+                        </th>
+
+                        <td th:text="${u.correo}">
+                        </td>
+
+                        <td th:text="${u.rol.codigo}">
+                        </td>
+
+                        <td th:text="${u.bloqueado ? 'Bloqueado' : 'Sin bloqueo'}">
+                        </td>
+
+                        <td th:text="${solicitudes[u.id] ?: 'Alta administrativa'}">
+                        </td>
+
+                        <td>
+                            <div class="acciones">
+
+                                <a class="btn btn-outline-secondary btn-sm"
+                                   th:href="@{/admin/usuarios/{id}/editar(id=${u.id})}">
+                                    Editar
+                                </a>
+
+                                <form method="post"
+                                      th:action="@{/admin/usuarios/{id}/estado(id=${u.id})}">
+
+                                    <button class="btn btn-outline-danger btn-sm"
+                                            type="submit"
+                                            name="bloquear"
+                                            th:value="${!u.bloqueado}"
+                                            th:text="${u.bloqueado ? 'Desbloquear' : 'Bloquear'}">
+                                    </button>
+
+                                </form>
+
+                            </div>
+                        </td>
+
+                    </tr>
+                </tbody>
+
+            </table>
+
+        </div>
+
+        <nav th:replace="~{fragments/componentes :: paginacion(${resultados}, @{/admin/usuarios(q=${q},bloqueado=${bloqueado},estado=${estado},pagina=${resultados.number-1})},
+            @{/admin/usuarios(q=${q},bloqueado=${bloqueado},estado=${estado},pagina=${resultados.number+1})})}">
+        </nav>
+
+    </main>
+</body>
+</html>

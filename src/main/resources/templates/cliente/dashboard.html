@@ -1,0 +1,47 @@
+
+<!doctype html>
+<html lang="es"
+      xmlns:th="http://www.thymeleaf.org"
+      th:replace="~{fragments/layout :: pagina('Mi panel', ~{::main})}">
+
+<body>
+    <main id="contenido" class="container seccion" tabindex="-1">
+
+        <nav th:replace="~{fragments/componentes :: cliente}"></nav>
+
+        <p class="ceja">
+            Panel de cliente
+        </p>
+
+        <h1 th:text="${'Hola, ' + usuario.nombre}"></h1>
+
+        <p class="bajada">
+            Explora las exposiciones y consulta tus entradas simuladas.
+        </p>
+
+        <div class="acciones">
+
+            <a class="btn btn-cosmos"
+               th:href="@{/exposiciones}">
+                Buscar exposiciones
+            </a>
+
+            <a class="btn btn-outline-secondary"
+               th:href="@{/cliente/historial}">
+                Ver mis compras
+            </a>
+
+        </div>
+
+        <section class="subseccion">
+
+            <h2>Exposiciones disponibles</h2>
+
+            <div th:replace="~{fragments/componentes :: tarjetas(${destacadas}, 3)}">
+            </div>
+
+        </section>
+
+    </main>
+</body>
+</html>

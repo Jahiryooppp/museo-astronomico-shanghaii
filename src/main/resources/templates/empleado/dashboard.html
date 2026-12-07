@@ -1,0 +1,53 @@
+
+<!doctype html>
+<html lang="es"
+      xmlns:th="http://www.thymeleaf.org"
+      th:replace="~{fragments/layout :: pagina('Panel de empleado', ~{::main})}">
+
+<body>
+    <main id="contenido" class="container seccion" tabindex="-1">
+
+        <nav th:replace="~{fragments/componentes :: empleado}"></nav>
+
+        <p class="ceja">
+            Operación del museo
+        </p>
+
+        <h1>Panel de empleado</h1>
+
+        <div class="indicadores">
+
+            <div>
+                <strong th:text="${exposiciones}"></strong>
+                <span>Exposiciones</span>
+            </div>
+
+            <div>
+                <strong th:text="${activas}"></strong>
+                <span>Disponibles</span>
+            </div>
+
+            <div>
+                <strong th:text="${compras}"></strong>
+                <span>Compras simuladas</span>
+            </div>
+
+        </div>
+
+        <div class="acciones mt-4">
+
+            <a class="btn btn-cosmos"
+               th:href="@{/empleado/exposiciones/nueva}">
+                Crear exposición
+            </a>
+
+            <a class="btn btn-outline-secondary"
+               th:href="@{/empleado/compras}">
+                Consultar compras
+            </a>
+
+        </div>
+
+    </main>
+</body>
+</html>

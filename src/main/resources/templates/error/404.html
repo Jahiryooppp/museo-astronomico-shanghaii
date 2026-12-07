@@ -1,0 +1,23 @@
+
+<!doctype html>
+<html lang="es"
+      xmlns:th="http://www.thymeleaf.org"
+      th:replace="~{fragments/layout :: pagina('Página no encontrada', ~{::main})}">
+
+<body>
+    <main id="contenido" class="container seccion" tabindex="-1">
+
+        <h1>Página no encontrada</h1>
+
+        <p>
+            La página o el registro solicitado no está disponible.
+        </p>
+
+        <a class="btn btn-cosmos"
+           th:href="@{/}">
+            Volver al inicio
+        </a>
+
+    </main>
+</body>
+</html>

@@ -1,0 +1,23 @@
+
+<!doctype html>
+<html lang="es"
+      xmlns:th="http://www.thymeleaf.org"
+      th:replace="~{fragments/layout :: pagina('Acceso restringido', ~{::main})}">
+
+<body>
+    <main id="contenido" class="container seccion" tabindex="-1">
+
+        <h1>Acceso restringido</h1>
+
+        <p>
+            Tu cuenta no tiene permiso para realizar esta acción.
+        </p>
+
+        <a class="btn btn-cosmos"
+           th:href="@{/}">
+            Volver al inicio
+        </a>
+
+    </main>
+</body>
+</html>

@@ -1,0 +1,48 @@
+
+<!doctype html>
+<html lang="es"
+      xmlns:th="http://www.thymeleaf.org"
+      th:replace="~{fragments/layout :: pagina('Mi perfil', ~{::main})}">
+
+<body>
+    <main id="contenido" class="container seccion" tabindex="-1">
+
+        <nav th:replace="~{fragments/componentes :: cliente}"></nav>
+
+        <div class="formulario">
+
+            <h1>Mi perfil</h1>
+
+            <dl class="ficha">
+
+                <dt>Nombre</dt>
+
+                <dd th:text="${usuario.nombre}">
+                </dd>
+
+                <dt>Correo electrónico</dt>
+
+                <dd th:text="${usuario.correo}">
+                </dd>
+
+                <dt>Rol</dt>
+
+                <dd>Cliente</dd>
+
+                <dt>Registro (Ecuador)</dt>
+
+                <dd th:text="${@presentacion.fecha(usuario.creado)}">
+                </dd>
+
+            </dl>
+
+            <a class="btn btn-outline-secondary align-self-start"
+               th:href="@{/cliente/cambiar-password}">
+                Cambiar contraseña
+            </a>
+
+        </div>
+
+    </main>
+</body>
+</html>
